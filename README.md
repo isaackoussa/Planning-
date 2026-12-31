@@ -8,3 +8,4 @@ Tout est dans `index.html` : ouvrez le fichier dans un navigateur.
 - Transport : 2 000 FCFA aller-retour par séance, modifiable dans l'app.
 - Livre d'évaluations : constante `LIVRE` (matière, titre, contenu, durée, lien).
 - Calendrier du téléphone : l'app crée `planning-4e.ics` avec des rappels.
+- Site Netlify : `SEED` contient le planning rempli ; les changements restent sur l'appareil (localStorage).
