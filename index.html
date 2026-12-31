@@ -2,6 +2,8 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planning 4e</title>
+<link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Planning 4e"><meta name="theme-color" content="#1f2d6b">
 <meta name="claude:search" content="Planning de séances de travail pour deux élèves de 4e : un calendrier mensuel où l'on touche un jour pour choisir les matières (français, maths, physique, anglais), écrire ce qu'on fera et noter les évaluations, entourées en rouge, avec un lien vers le cours ou le sujet. Contient un livre d'évaluations par matière compte les séances et le transport, et crée un fichier pour le calendrier du téléphone avec notifications. Agenda de révisions, emploi du temps de soutien scolaire.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap">
 <style>
@@ -13,7 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hype
 h1,h2,h3{font-family:Lexend,Verdana,sans-serif;line-height:1.1;margin:0}
 .w{max-width:1160px;margin:auto;padding-inline:16px}
 header{background:var(--band);color:#f4f6ff;padding:18px 0 16px}header .w{display:flex;flex-wrap:wrap;gap:14px 40px;align-items:center;justify-content:space-between}
-h1{font-size:32px;position:relative;display:inline-block}h1 svg{position:absolute;left:0;bottom:-9px;width:100%;height:10px}header p{margin:14px 0 0;color:#cfd7ff}
+.id{display:flex;gap:14px;align-items:center}.id img{border-radius:14px;border:1px solid #ffffff3d}h1{font-size:32px;position:relative;display:inline-block}h1 svg{position:absolute;left:0;bottom:-9px;width:100%;height:10px}header p{margin:14px 0 0;color:#cfd7ff}
 h1 path,.d svg path{fill:none;stroke:#ff7078;stroke-width:3;stroke-linecap:round;stroke-dasharray:1;animation:trace .7s ease-out both}h1 path{animation-duration:.9s;animation-delay:.2s}
 #nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--band);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #ffffff2e}
 #nav a{position:relative;display:grid;justify-items:center;gap:2px;padding:9px 0 10px;color:#cfd7ff;text-decoration:none;font-size:13px;line-height:1.2}#nav a[aria-current]{color:#1a2142;font-weight:700}
@@ -80,7 +82,7 @@ dl{margin:12px 0}dl div{display:flex;justify-content:space-between;gap:12px;padd
 @media(min-width:860px){.v:not([hidden]){grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px}#v-seances:not([hidden]),#v-livre:not([hidden]){grid-template-columns:minmax(0,1fr);gap:0}#all{columns:2;column-gap:40px}.wk{break-inside:avoid}#nav{position:relative;inset:auto;border:0;background:none;width:520px}main{padding-bottom:70px}#msg{bottom:0!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><div class="w"><div><h1>Planning 4e<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 8C50 2 90 11 130 5S200 4 217 8"/></svg></h1><p id="next">Chargement du planning…</p></div>
+<header><div class="w"><div class="id"><img src="icon-192.png" alt="" width="60" height="60"><div><h1>Planning 4e<svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 8C50 2 90 11 130 5S200 4 217 8"/></svg></h1><p id="next">Chargement du planning…</p></div></div>
 <nav id="nav" aria-label="Menu"><i id="ind"></i>
 <a href="#planning"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>Planning</a>
 <a href="#seances"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg>Séances</a>
