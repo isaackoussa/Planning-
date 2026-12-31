@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planning 4e</title>
-<meta name="claude:search" content="Planning de séances de travail pour deux élèves de 4e : un calendrier mensuel où l'on touche un jour pour choisir les matières (français, maths, physique, anglais), écrire ce qu'on fera et noter les évaluations, entourées en rouge. Agenda de révisions, emploi du temps de soutien scolaire.">
+<meta name="claude:search" content="Planning de séances de travail pour deux élèves de 4e : un calendrier mensuel où l'on touche un jour pour choisir les matières (français, maths, physique, anglais), écrire ce qu'on fera et noter les évaluations, entourées en rouge, avec un lien vers le cours ou le sujet. Agenda de révisions, emploi du temps de soutien scolaire.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fcfcf9,#12162a);--ink:light-dark(#1a2142,#eef0f8);--soft:light-dark(#565d7c,#adb4d0);--line:light-dark(#d9dce8,#343b5c);--field:light-dark(#f1f3f9,#1d2340);--band:light-dark(#1f2d6b,#0b0e1e);--pen:light-dark(#cc1f2f,#ff7078);--act:light-dark(#1f2d6b,#dfe4ff);--acti:light-dark(#fcfcf9,#12162a);
@@ -48,6 +48,7 @@ input,select{border:1px solid var(--line);background:var(--field);padding:8px 10
 .it.ok .note{text-decoration:line-through;color:var(--soft)}
 .red{color:var(--pen);font-weight:700}
 .chk input{width:22px;min-height:22px;height:22px;accent-color:var(--act)}
+.go{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:700;text-underline-offset:4px;margin-right:16px}.wk .go{margin-left:122px;min-height:36px}.op:empty{display:none}
 .low{display:grid;gap:32px}
 .wk{border-top:1px solid var(--line);padding:12px 0}.wk p{margin:0;color:var(--soft);font-size:14px}
 .ln strong{white-space:nowrap}.ln{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;width:100%;text-align:left;border:0;padding:8px 0;align-items:start}
@@ -84,6 +85,8 @@ const dirty=new Set(),busy=new Set(),timers={};
 const get=s=>{const x=days[s]||{};return{session:typeof x.session==='boolean'?x.session:PLAN.has(s),time:typeof x.time==='string'?x.time:'',items:Array.isArray(x.items)?x.items.filter(i=>i&&S[i.subject]):[]}};
 const who=i=>i==='0'||i==='1'?names[+i]||'Élève '+(+i+1):'les deux';
 const dates=()=>[...new Set([...PLAN,...Object.keys(days)])].sort(),sessions=()=>dates().filter(s=>get(s).session);
+const url=v=>/^https:\/\/[^\s]+$/i.test(v||'')?v:'';
+const open=(i,s)=>url(i.link)?`<a class="go" href="${esc(url(i.link))}" target="_blank" rel="noopener">Ouvrir ${i.kind==='eval'?'le sujet':'le cours'} : ${S[i.subject][0]}${s?', '+short(s).toLowerCase():''}</a>`:'';
 const tag=i=>`<span class="t ${i.subject}">${S[i.subject][0]}</span>`;
 
 function say(t,u){undo=u||null;$('mx').textContent=t;$('mb').hidden=!u;$('msg').hidden=false;clearTimeout(say.t);if(u||t==='Enregistré')say.t=setTimeout(()=>$('msg').hidden=true,u?9000:1500)}
@@ -110,14 +113,15 @@ function day(){const d=get(sel),dis=ready?'':'disabled';
  <div class="sub">${K.map(k=>`<button class="${k}" data-add="${k}" ${dis}>+ ${S[k][0]}</button>`).join('')}</div>
  ${d.items.length?d.items.map(i=>`<div class="it${i.done?' ok':''}" data-i="${esc(i.id)}"><div class="row">${tag(i)}${i.kind==='eval'?'<span class="red">Évaluation</span>':''}<button class="x" data-del ${dis} aria-label="Supprimer ${S[i.subject][0]}">Supprimer</button></div>
  <input class="note" id="note-${esc(i.id)}" maxlength="300" value="${esc(i.note)}" placeholder="${i.kind==='eval'?'Chapitre évalué':'Ce qu’on va faire'}" aria-label="${i.kind==='eval'?'Chapitre évalué':'Ce qu’on va faire'} en ${S[i.subject][0]}" ${dis}>
+ <input class="link" type="url" id="link-${esc(i.id)}" maxlength="600" value="${esc(i.link)}" placeholder="Lien du cours ou du sujet (https://…)" aria-label="Lien en ${S[i.subject][0]}" ${dis}><div class="op">${open(i)}</div>
  <div class="row"><label>Pour <select data-who ${dis}>${['2','0','1'].map(v=>`<option value="${v}"${(i.who||'2')===v?' selected':''}>${esc(who(v))}</option>`).join('')}</select></label><label class="chk"><input type="checkbox" data-done ${i.done?'checked':''} ${dis}> Fait</label></div></div>`).join(''):`<p class="mut">Touchez une matière pour l'ajouter à ce jour.</p>`}`}
 
 function lists(){const ss=sessions(),n=ss.find(s=>s>=today);
  if(ready){const d=n&&get(n);$('next').textContent=n?`Prochaine séance : ${long(n).toLowerCase()}${d.time?' à '+d.time.replace(':',' h '):''}`:'Aucune séance à venir'}
  const wk={};for(const s of ss){const m=dt(s);m.setDate(m.getDate()-(m.getDay()+6)%7);(wk[iso(m)]||=[]).push(s)}
- $('all').innerHTML=Object.entries(wk).map(([w,l])=>`<div class="wk"><p>Semaine du ${f(w,{day:"numeric",month:"long"}).replace(/^1 /,"1er ")} : ${l.length} séance${l.length>1?'s':''}${l.length<2?' <span class="red">(moins de 2)</span>':''}</p>${l.map(s=>{const c=get(s).items;return`<button class="ln" data-d="${s}"><strong>${short(s)}</strong><span>${c.length?c.map(i=>`<span class="l">${tag(i)} ${i.kind==='eval'?'<span class="red">Évaluation</span> ':''}<span>${esc(i.note)}</span></span>`).join(''):'<span class="mut">À choisir</span>'}</span></button>`}).join('')}</div>`).join('');
+ $('all').innerHTML=Object.entries(wk).map(([w,l])=>`<div class="wk"><p>Semaine du ${f(w,{day:"numeric",month:"long"}).replace(/^1 /,"1er ")} : ${l.length} séance${l.length>1?'s':''}${l.length<2?' <span class="red">(moins de 2)</span>':''}</p>${l.map(s=>{const c=get(s).items;return`<button class="ln" data-d="${s}"><strong>${short(s)}</strong><span>${c.length?c.map(i=>`<span class="l">${tag(i)} ${i.kind==='eval'?'<span class="red">Évaluation</span> ':''}<span>${esc(i.note)}</span></span>`).join(''):'<span class="mut">À choisir</span>'}</span></button>${c.map(i=>open(i)).join('')}`}).join('')}</div>`).join('');
  const e=dates().filter(s=>s>=today).flatMap(s=>get(s).items.filter(i=>i.kind==='eval').map(i=>[s,i]));
- $('evs').innerHTML=e.length?e.map(([s,i])=>`<button class="ln" data-d="${s}"><strong class="red">${short(s)}</strong><span>${tag(i)} <span>${esc(i.note)} (${esc(who(i.who))})</span></span></button>`).join(''):'<p class="mut">Aucune pour l’instant. Touchez un jour, puis « Évaluation ».</p>';
+ $('evs').innerHTML=e.length?e.map(([s,i])=>`<button class="ln" data-d="${s}"><strong class="red">${short(s)}</strong><span>${tag(i)} <span>${esc(i.note)} (${esc(who(i.who))})</span></span></button>${open(i,s)}`).join(''):'<p class="mut">Aucune pour l’instant. Touchez un jour, puis « Évaluation ».</p>';
  const c=K.map(k=>ss.filter(s=>get(s).items.some(i=>i.subject===k&&i.kind!=='eval')).length),mx=Math.max(1,...c);
  $('bars').innerHTML=K.map((k,j)=>`<div class="bar"><span>${S[k][0]}</span><div><i class="${k}" style="width:${c[j]/mx*100}%"></i></div><strong>${c[j]}</strong></div>`).join('');
  [0,1].forEach(i=>{const x=$('n'+i);x.disabled=!ready;if(x!==document.activeElement)x.value=names[i]})}
@@ -142,7 +146,7 @@ $('day').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.add){const n=id();change(d=>{d.items.push({id:n,kind,subject:b.dataset.add,note:'',who:'2',done:false});if(kind==='cours')d.session=true});draw();$('note-'+n).focus()}
  if('del'in b.dataset){const i=b.closest('.it').dataset.i,d=get(sel);batch([[sel,{...d,items:d.items.filter(x=>x.id!==i)}]],'Supprimé')}};
 $('day').oninput=e=>{const t=e.target;if(t.id==='time'){change(d=>d.time=t.value,500);lists();return}
- const i=t.closest('.it')?.dataset.i;if(!i)return;change(d=>{const x=d.items.find(x=>x.id===i);if(!x)return;if(t.className==='note')x.note=t.value;else if('who'in t.dataset)x.who=t.value;else x.done=t.checked},500);
+ const i=t.closest('.it')?.dataset.i;if(!i)return;change(d=>{const x=d.items.find(x=>x.id===i);if(!x)return;if(t.className==='note')x.note=t.value;else if(t.className==='link'){x.link=t.value.trim();t.nextElementSibling.innerHTML=open(x)}else if('who'in t.dataset)x.who=t.value;else x.done=t.checked},500);
  if('done'in t.dataset)t.closest('.it').classList.toggle('ok',t.checked);lists()};
 [0,1].forEach(i=>{$('n'+i).oninput=e=>{names[i]=e.target.value;save('names',500)};$('n'+i).onchange=()=>draw()});
 $('mb').onclick=()=>{const u=undo;$('msg').hidden=true;u?.()};
